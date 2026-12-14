@@ -33,7 +33,7 @@ Um gatilho opcional faz esse caminho rodar sozinho a cada envio do formulário.
 - **Desconfiar primeiro do instrumento de medição.** As primeiras taxas de erro estavam infladas por dois defeitos do meu próprio código (a resposta da API era lida só em parte, e o verificador contava a numeração dos tópicos como erro). O registro completo está em `prompts/` e no diário de bordo.
 - **Falha da API não é falha do prompt.** A API pode ficar indisponível por alta demanda. O código tenta de novo com espera crescente, usa um modelo de reserva se o principal continuar fora, registra no rodapé do documento qual modelo gerou o texto, e a medição separa erro da API de erro do prompt.
 - **A polaridade fica no código.** A marcação de cada item como risco ou proteção não aparece no formulário, para não influenciar quem responde.
-- **O código para quando algo está fora do lugar.** Uma validação confere se as 22 colunas da planilha estão onde o script espera, e erros de nota ou de polaridade interrompem o processo em vez de gerar um relatório errado.
+- **Validação de entrada.** O script verifica a presença das 27 colunas esperadas e compara um prefixo dos textos dos 22 itens. As respostas da escala são aceitas somente quando correspondem ao formato completo `1. Nunca` a `5. Sempre`; valores fora do padrão são tratados como não respondidos. A validação atual dos cabeçalhos ainda não compara integralmente os cinco campos de contexto nem o texto completo das perguntas.
 - **Chave fora do código.** A chave da API fica nas Propriedades do script e nunca no repositório. O nome do modelo e a versão do prompt ficam em constantes únicas.
 - **O prompt é versionado e testado.** Cada versão fica em `prompts/`, com as mudanças, os casos de teste (incluindo respostas incompletas e casos sensíveis), os erros encontrados e a comparação entre versões.
 - **O relatório é um rascunho editável.** A análise, o parecer e a decisão final continuam sendo do profissional.
@@ -92,12 +92,12 @@ Em desenvolvimento.
 - Fase 5: engenharia do prompt, versões v1 a v1.4 (concluída)
 - Fase 6: geração do relatório em Google Docs (concluída)
 - Fase 7: gatilho automático, resiliência da API e revisão externa (concluída)
-- Fase 8: testes finais (em andamento: medição completa da v1.4 e teste do gatilho com envio real)
+- Fase 8: testes finais (em andamento: medição completa da v1.4, teste do gatilho com envio fictício e ampliação da cobertura de validação)
 - Fase 9: vitrine, post e publicação (próxima)
 
 ## Testes
 
-O código tem funções de teste que rodam pelo editor do Apps Script. Elas usam respostas fictícias: risco alto, ambiente protegido, perfil misto, uma resposta incompleta e um caso sensível em bloco insuficiente. Os testes conferem a conversão das notas, a classificação dos itens, os casos de borda (50% exatos), os erros para dados inválidos, a validação das colunas, o pacote enviado à IA, a conexão com a API, o verificador e a limpeza do texto, e o documento gerado em cada perfil. Para o texto da IA, uma função de repetição executa o mesmo perfil várias vezes para medir a taxa de problemas de cada versão do prompt, separando erros da API de erros do prompt. Os resultados estão registrados em `prompts/`.
+O código tem funções de teste que rodam pelo editor do Apps Script. Elas usam respostas fictícias: risco alto, ambiente protegido, perfil misto, uma resposta incompleta e um caso sensível em bloco insuficiente. Os testes existentes conferem a conversão das notas, a classificação dos itens, os casos de borda (50% exatos), erros de classificação, a validação parcial dos cabeçalhos, o pacote enviado à IA, a conexão com a API, o verificador e a limpeza do texto. A revisão estática também identificou melhorias ainda pendentes: ampliar os testes automatizados para entradas malformadas, validar integralmente os cabeçalhos e verificar a completude semântica do texto gerado. A execução desses testes depende do ambiente do Google Apps Script e não foi realizada nesta revisão. Para o texto da IA, uma função de repetição executa o mesmo perfil várias vezes para medir a taxa de problemas de cada versão do prompt, separando erros da API de erros do prompt. Os resultados estão registrados em `prompts/`.
 
 ## Estrutura do repositório
 
