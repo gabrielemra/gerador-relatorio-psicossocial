@@ -166,15 +166,18 @@ function converterNota(texto) {
     return null;
   }
 
-  // 2. Senão, pegue o número do começo: "5. Sempre" vira 5
-  const nota = parseInt(String(texto).trim(), 10);
+  // 2. Aceite somente os cinco rótulos completos do formulário.
+  // parseInt isolado aceitaria entradas como "4 texto" como se fossem válidas.
+  const correspondencia = String(texto).trim().match(
+    /^([1-5])\.\s+(Nunca|Raramente|Às vezes|Frequentemente|Sempre)$/i
+  );
 
-  // 3. Se o resultado não for um número entre 1 e 5, devolva null
-  if (Number.isNaN(nota) || nota < 1 || nota > 5) {
+  // 3. Formato inesperado ou rótulo inválido: não classifique como resposta válida.
+  if (!correspondencia) {
     return null;
   }
 
-  return nota;
+  return Number(correspondencia[1]);
 }
 
 // Combina polaridade e nota no status do item:
