@@ -198,3 +198,30 @@ O relatório passa a ser gerado sozinho quando uma resposta chega pelo formulár
 
 - Repetir a TESTE-004 e a TESTE-001 quando a API estiver estável e registrar a taxa em `prompts/v1.4.md`.
 - Testar o gatilho com uma resposta fictícia enviada pelo formulário.
+
+
+## Revisão técnica do repositório (14/12/2026)
+
+Foi feita uma revisão estática do README, do protocolo, do prompt v1.4, do diário de bordo e do código principal. Nenhum dado de pessoa real foi acessado e o projeto não foi executado no ambiente do Google Apps Script durante esta revisão.
+
+### O que foi observado
+
+- A arquitetura já separa as regras determinísticas (conversão de notas, polaridade, status e níveis dos blocos) da redação feita pelo Gemini.
+- O fluxo contempla geração do Google Docs, aviso de rascunho, campo para parecer profissional, rastreabilidade da versão do prompt/modelo e registro de erros.
+- Há funções de teste manuais e um verificador automático de estrutura e termos. O próprio diário registra corretamente que esse verificador não substitui a leitura humana e não detecta todos os erros semânticos.
+- A validação de cabeçalhos verifica a presença de pelo menos 27 colunas e compara um prefixo de 20 caracteres de cada pergunta. Ela não valida integralmente os cinco campos de contexto nem o texto completo das perguntas; portanto, a documentação foi ajustada para não sugerir uma validação mais abrangente do que a implementada.
+- A conversão anterior usava `parseInt`, que aceitava entradas malformadas como `4 texto`. Foi alterada para aceitar apenas os cinco rótulos completos da escala (`1. Nunca` a `5. Sempre`). Valores fora desse formato são tratados como não respondidos.
+- O código envia os campos de identificação setor, cargo e turno no pacote para a IA. O prompt orienta o modelo a não tratá-los como instruções, mas isso não é uma barreira de segurança suficiente contra conteúdo adversarial nesses campos. É necessário testar e, idealmente, separar dados de identificação do conteúdo instrucional e avaliar a necessidade de enviar cada campo.
+
+### Melhorias recomendadas, ainda não implementadas
+
+1. Validar integralmente os cabeçalhos das cinco colunas de contexto e das 22 perguntas, em vez de depender apenas de um prefixo.
+2. Criar testes automatizados para todos os formatos válidos e inválidos da escala, incluindo texto extra, número fora do intervalo, espaços e rótulos divergentes.
+3. Tratar explicitamente respostas incompletas da API conforme o motivo de encerramento informado pelo Gemini, sem assumir que qualquer texto recebido está completo.
+4. Ampliar os testes do verificador para conferir a presença e a coerência das informações obrigatórias, sem confundir validação estrutural com validação semântica.
+5. Avaliar a minimização dos campos enviados à IA e testar entradas de identificação contendo texto com aparência de instrução.
+6. Em uma etapa posterior, considerar logs estruturados e identificadores de execução, sem registrar respostas pessoais ou segredos.
+
+### Limites desta revisão
+
+A revisão foi feita por leitura dos arquivos no GitHub. Não foram executadas funções do Apps Script, chamadas reais ao Gemini, gatilhos, permissões do Google Drive ou testes com planilhas. As melhorias listadas como pendentes não devem ser apresentadas como funcionalidades já concluídas.
