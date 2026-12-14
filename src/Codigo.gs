@@ -166,18 +166,25 @@ function converterNota(texto) {
     return null;
   }
 
-  // 2. Aceite somente os cinco rótulos completos do formulário.
-  // parseInt isolado aceitaria entradas como "4 texto" como se fossem válidas.
+  // 2. Aceite somente os cinco rótulos corretos da escala.
+  // Não basta extrair o número: "1. Sempre" também precisa ser rejeitado.
   const correspondencia = String(texto).trim().match(
     /^([1-5])\.\s+(Nunca|Raramente|Às vezes|Frequentemente|Sempre)$/i
   );
 
-  // 3. Formato inesperado ou rótulo inválido: não classifique como resposta válida.
   if (!correspondencia) {
-    return null;
+    throw new Error('Resposta fora do formato esperado da escala: "' + String(texto) + '".');
   }
 
-  return Number(correspondencia[1]);
+  const nota = Number(correspondencia[1]);
+  const frequencia = correspondencia[2].toLowerCase();
+  const frequenciaEsperada = FREQUENCIAS[nota].toLowerCase();
+
+  if (frequencia !== frequenciaEsperada) {
+    throw new Error('Número e frequência não correspondem na resposta: "' + String(texto) + '".');
+  }
+
+  return nota;
 }
 
 // Combina polaridade e nota no status do item:
